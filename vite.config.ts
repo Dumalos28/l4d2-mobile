@@ -9,9 +9,18 @@ export default defineConfig({
     sourcemap: true,
     minify: 'terser',
     target: 'es2022',
+    chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
-        // Split vendor chunks by size
+        manualChunks: (id) => {
+          // Split node_modules into separate chunks
+          if (id.includes('node_modules')) {
+            if (id.includes('node_modules/three')) return 'three'
+            if (id.includes('node_modules/@dimforge/rapier3d')) return 'rapier'
+            if (id.includes('node_modules/gsap')) return 'gsap'
+            return 'vendor'
+          }
+        },
         chunkFileNames: 'assets/[name]-[hash].js',
         entryFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash].[ext]',
